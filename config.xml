@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<widget xmlns="http://w3.org" xmlns:tizen="http://tizen.org" id="http://skyqhub.tv" version="1.0.0" viewmodes="maximized">
+<widget xmlns="http://w3.org" xmlns:tizen="http://tizen.org" id="http://skyqorig01.tv" version="2.0.0" viewmodes="maximized">
   <tizen:application id="skyqorig01.SkyQOriginal" package="skyqorig01" required_version="2.3"/>
   <content src="index.html"/>
   <feature name="http://tizen.org"/>
@@ -7,10 +7,10 @@
   <name>Sky Q Original</name>
   <tizen:privilege name="http://tizen.org"/>
   <tizen:privilege name="http://tizen.org"/>
-  <tizen:privilege name="http://samsung.com"/>
   <tizen:profile name="tv-samsung"/>
   <tizen:setting screen-orientation="landscape" context-menu="enable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
 </widget>
+
 
 
 
