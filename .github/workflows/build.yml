@@ -1,0 +1,20 @@
+name: Build Sicilia Prime WGT
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package WGT
+        run: |
+          zip -r SiciliaPrime.wgt config.xml index.html
+      - name: Release WGT
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: SiciliaPrime.wgt
