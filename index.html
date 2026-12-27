@@ -484,34 +484,26 @@ function playIt(it){
   }catch(e){}
 }
 async function conn(srv,u,p){
-  const m=document.getElementById('s-msg');m.textContent='Connessione in corso...';
+  const m=document.getElementById('s-msg');
+  m.textContent='Connessione in corso...';
   try{
     srv=(srv||'').trim().replace(/\/$/,'');
     if(!srv){m.textContent='Inserisci URL Server o Link M3U.';return;}
     if(!/^https?:\/\//i.test(srv))srv='http://'+srv;
-    if(srv.includes('username=')){const o=new URL(srv);srv=o.origin;u=o.searchParams.get('username')||u;p=o.searchParams.get('password')||p;}
-    if(!u&&srv.toLowerCase().includes('.m3u')){
-      const txt=await fetch(srv).then(function(x){return x.text();});
-      const lines=txt.split(/\r?\n/);const list=new Array();let cur=null;
-      for(let i=0;i<lines.length;i++){
-        const l=lines.at(i).trim();
-        if(l.startsWith('#EXTINF:')){const nm=l.split(',').pop()||'Canale';const lg=(l.match(/tvg-logo="([^"]*)"/i)||new Array('','')).at(1);cur={name:nm,cat:'m3u',img:lg};}
-        else if(l&&!l.startsWith('#')&&cur){cur.url=l;list.push(cur);cur=null;}
-      }
-      if(list.length===0){m.textContent='Lista M3U vuota o non valida.';return;}
-      S.lc=new Array({category_id:'all',category_name:'Tutti i canali'});S.ll=list;
-      S.sc_c=new Array({category_id:'all',category_name:'Sport'});S.sl=list.filter(function(x){return /sport|calcio|dazn|sky sport/i.test(x.name);});
-      S.cr={srv:srv,u:'',p:''};localStorage.setItem('skyq_perm_creds',JSON.stringify(S.cr));
-      document.getElementById('cnt-live').textContent=S.ll.length+' canali';
-      document.getElementById('cnt-spo').textContent=S.sl.length+' canali';
-      document.getElementById('user-badge').textContent='🟢 M3U • Salvato';
-      initH();return;
+    if(srv.includes('username=')){
+      const o=new URL(srv);
+      srv=o.origin;
+      u=o.searchParams.get('username')||u;
+      p=o.searchParams.get('password')||p;
     }
     const a=srv+'/player_api.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)+'&action=';
     const r=await Promise.all(new Array(
-      fetch(a+'get_live_categories').then(function(x){return x.json();}),fetch(a+'get_live_streams').then(function(x){return x.json();}),
-      fetch(a+'get_vod_categories').then(function(x){return x.json();}),fetch(a+'get_vod_streams').then(function(x){return x.json();}),
-      fetch(a+'get_series_categories').then(function(x){return x.json();}),fetch(a+'get_series').then(function(x){return x.json();})
+      fetch(a+'get_live_categories').then(function(x){return x.json();}),
+      fetch(a+'get_live_streams').then(function(x){return x.json();}),
+      fetch(a+'get_vod_categories').then(function(x){return x.json();}),
+      fetch(a+'get_vod_streams').then(function(x){return x.json();}),
+      fetch(a+'get_series_categories').then(function(x){return x.json();}),
+      fetch(a+'get_series').then(function(x){return x.json();})
     ));
     const isS=function(n){return /sport|calcio|dazn|sky sport|formula|motogp|tennis|nba|serie a|champions/i.test(n||'');};
     const alc=r.at(0)||new Array();
@@ -521,18 +513,27 @@ async function conn(srv,u,p){
     const all=(r.at(1)||new Array()).map(function(s){return{name:s.name,cat:String(s.category_id),img:s.stream_icon||'',sid:s.stream_id,url:srv+'/live/'+u+'/'+p+'/'+s.stream_id+'.ts'};});
     S.sl=all.filter(function(s){return sIds.has(s.cat)||isS(s.name);});
     S.ll=all.filter(function(s){return !sIds.has(s.cat)&&!isS(s.name);});
-    const vm={};(r.at(2)||new Array()).forEach(function(c){vm[String(c.category_id)]=c.category_name;});
+    const vm={};
+    (r.at(2)||new Array()).forEach(function(c){vm[String(c.category_id)]=c.category_name;});
     S.vc=new Array({category_id:'all',category_name:'Tutti i film'}).concat(r.at(2)||new Array());
     S.vl=(r.at(3)||new Array()).map(function(s){return{name:s.name,cat:String(s.category_id),cn:vm[String(s.category_id)]||'',img:s.stream_icon||'',vid:s.stream_id,ad:Number(s.added||0),url:srv+'/movie/'+u+'/'+p+'/'+s.stream_id+'.'+(s.container_extension||'mp4')};}).sort(function(x,y){return y.ad-x.ad;});
-    const sm={};(r.at(4)||new Array()).forEach(function(c){sm[String(c.category_id)]=c.category_name;});
+    const sm={};
+    (r.at(4)||new Array()).forEach(function(c){sm[String(c.category_id)]=c.category_name;});
     S.erc=new Array({category_id:'all',category_name:'Tutte le serie'}).concat(r.at(4)||new Array());
     S.erl=(r.at(5)||new Array()).map(function(s){return{name:s.name,cat:String(s.category_id),cn:sm[String(s.category_id)]||'',img:s.cover||'',serid:s.series_id,cast:s.cast||'',ad:Number(s.last_modified||0),isS:true};}).sort(function(x,y){return y.ad-x.ad;});
-    S.cr={srv:srv,u:u,p:p};localStorage.setItem('skyq_perm_creds',JSON.stringify(S.cr));
+    S.cr={srv:srv,u:u,p:p};
+    localStorage.setItem('skyq_perm_creds',JSON.stringify(S.cr));
     document.getElementById('cnt-live').textContent=S.ll.length+' canali';
     document.getElementById('cnt-vod').textContent=S.vl.length+' film';
     document.getElementById('cnt-ser').textContent=S.erl.length+' serie';
     document.getElementById('cnt-spo').textContent=S.sl.length+' canali';
     document.getElementById('user-badge').textContent='🟢 '+u+' • Salvato';
+    initH();
+  }catch(e){
+    m.textContent='Errore: '+(e.message||'Controlla URL/Dati');
+  }
+}
+
     initH();
   }catch(e){m.textContent='Errore: '+(e.message||'Controlla URL/Dati');}
 }
