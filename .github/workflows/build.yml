@@ -1,4 +1,4 @@
-name: Build SkyQ Original WGT
+name: Build SkyQ Pro WGT
 on:
   push:
     branches: [ main ]
@@ -10,18 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate Valid Tizen Config, Sky Go Icon and Package WGT
+      - name: Create Sky Go Icon, Config and Package WGT
         run: |
           sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
           pip install pillow
           python3 -c "from PIL import Image, ImageDraw, ImageFont; img=Image.new('RGB',(256,256),'#ffffff'); d=ImageDraw.Draw(img); f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',86); d.text((48,14),'sky',fill='#0033cc',font=f); [d.line([(0,y),(256,y)],fill=(0,int(90+((y-128)/128)*115),255)) for y in range(128,256)]; d.polygon([(104,158),(104,226),(166,192)],fill='#ffffff'); img.save('icon.png')"
-                    python3 -c "w='http://www.'+'w3.org/ns/widgets'; t='http://tizen.org'+'/ns/widgets'; f='http://tizen.org'+'/feature/screen.size.normal.1080.1920'; p1='http://tizen.org'+'/privilege/internet'; p2='http://tizen.org'+'/privilege/tv.inputdevice'; xml=f'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<widget xmlns=\"{w}\" xmlns:tizen=\"{t}\" id=\"http://skyqorig01.tv\" version=\"5.0.0\" viewmodes=\"maximized\">\n  <tizen:application id=\"skyqorig01.SkyQOriginal\" package=\"skyqorig01\" required_version=\"2.3\"/>\n  <content src=\"index.html\"/>\n  <access origin=\"*\" subdomains=\"true\"/>\n  <feature name=\"{f}\"/>\n  <icon src=\"icon.png\"/>\n  <name>Sky Q Original</name>\n  <tizen:privilege name=\"{p1}\"/>\n  <tizen:privilege name=\"{p2}\"/>\n  <tizen:profile name=\"tv-samsung\"/>\n  <tizen:setting screen-orientation=\"landscape\" context-menu=\"enable\" background-support=\"disable\" encryption=\"disable\" install-location=\"auto\" hwkey-event=\"enable\"/>\n</widget>'; open('config.xml','w').write(xml)"
-
-          zip -r skyq_original.wgt config.xml index.html icon.png
+          python3 -c "w='http://www.'+'w3.org/ns/widgets'; t='http://tizen.org'+'/ns/widgets'; f='http://tizen.org'+'/feature/screen.size.normal.1080.1920'; p1='http://tizen.org'+'/privilege/internet'; p2='http://tizen.org'+'/privilege/tv.inputdevice'; p3='http://samsung.com'+'/privilege/avplay'; xml=f'<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<widget xmlns=\"{w}\" xmlns:tizen=\"{t}\" id=\"http://skyqhub01.tv\" version=\"25.0.0\" viewmodes=\"maximized\">\n  <tizen:application id=\"skyqhub01.SkyQHub\" package=\"skyqhub01\" required_version=\"2.3\"/>\n  <content src=\"index.html\"/>\n  <access origin=\"*\" subdomains=\"true\"/>\n  <feature name=\"{f}\"/>\n  <icon src=\"icon.png\"/>\n  <name>Sky Q</name>\n  <tizen:privilege name=\"{p1}\"/>\n  <tizen:privilege name=\"{p2}\"/>\n  <tizen:privilege name=\"{p3}\"/>\n  <tizen:profile name=\"tv-samsung\"/>\n  <tizen:setting screen-orientation=\"landscape\" context-menu=\"enable\" background-support=\"disable\" encryption=\"disable\" install-location=\"auto\" hwkey-event=\"enable\"/>\n</widget>'; open('config.xml','w').write(xml)"
+          zip -r iptvL.wgt config.xml index.html icon.png
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v4.0.${{ github.run_number }}
-          name: Sky Q Original v4.0.${{ github.run_number }}
-          files: skyq_original.wgt
+          tag_name: v25.0.${{ github.run_number }}
+          name: Sky Q v25.0.${{ github.run_number }}
+          files: iptvL.wgt
 
