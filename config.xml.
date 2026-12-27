@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://w3.org" xmlns:tizen="http://tizen.org" id="http://yourdomain/SiciliaPrime" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="SicPrim001.SiciliaPrime" package="SicPrim001" required_version="2.3"/>
+    <content src="index.html"/>
+    <access origin="*" subdomains="true"/>
+    <feature name="http://tizen.org"/>
+    <name>Sicilia Prime</name>
+    <tizen:privilege name="http://tizen.org"/>
+    <tizen:privilege name="http://tizen.org"/>
+    <tizen:profile name="tv-samsung"/>
+    <tizen:setting screen-orientation="landscape" context-menu="enable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>
