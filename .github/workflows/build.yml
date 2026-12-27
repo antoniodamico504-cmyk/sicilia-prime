@@ -10,32 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create Icon, Config and Package WGT
+      - name: Create Icon, Valid Config and Package WGT
         run: |
           sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
           pip install pillow
           python3 -c "from PIL import Image, ImageDraw, ImageFont; img=Image.new('RGB',(256,256),'#ffffff'); d=ImageDraw.Draw(img); f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',86); d.text((48,14),'sky',fill='#0033cc',font=f); [d.line([(0,y),(256,y)],fill=(0,int(90+((y-128)/128)*115),255)) for y in range(128,256)]; d.polygon([(104,158),(104,226),(166,192)],fill='#ffffff'); img.save('icon.png')"
-          cat << 'EOF' > config.xml
-          <?xml version="1.0" encoding="UTF-8"?>
-          <widget xmlns="http://w3.org" xmlns:tizen="http://tizen.org" id="http://sicilianprime.tv" version="27.0.0" viewmodes="maximized">
-            <tizen:application id="sicprim001.SicilianPrime" package="sicprim001" required_version="2.3"/>
-            <content src="index.html"/>
-            <access origin="*" subdomains="true"/>
-            <feature name="http://tizen.org"/>
-            <icon src="icon.png"/>
-            <name>Sicilian Prime</name>
-            <tizen:privilege name="http://tizen.org"/>
-            <tizen:privilege name="http://tizen.org"/>
-            <tizen:profile name="tv-samsung"/>
-            <tizen:setting screen-orientation="landscape" context-menu="enable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
-          </widget>
-          EOF
+          curl -sL https://githubusercontent.com -o config.xml
+          sed -i 's/skyqhub01/sicprim01/g; s/Sky Q Hub/Sicilian Prime/g; s/Sky Q/Sicilian Prime/g' config.xml
           zip -r iptvL.wgt config.xml index.html icon.png
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v27.0.${{ github.run_number }}
-          name: Sicilian Prime v27.0.${{ github.run_number }}
+          tag_name: v28.0.${{ github.run_number }}
+          name: Sicilian Prime v28.0.${{ github.run_number }}
           files: iptvL.wgt
 
 
