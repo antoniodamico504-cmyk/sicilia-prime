@@ -9,9 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Create Icon and Zip
+      - name: Create Icon Config and Zip
         run: |
           python3 -c "import zlib,struct;w=h=117;raw=b''.join(b'\x00'+b'\xfa\xcc\x15\xff'*w for _ in range(h));chk=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff);open('icon.png','wb').write(b'\x89PNG\r\n\x1a\n'+chk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chk(b'IDAT',zlib.compress(raw))+chk(b'IEND',b''))"
+          python3 -c 'w="www.w3.org/ns/widgets";t="tizen.org";open("config.xml","w").write(f"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<widget xmlns=\"http://{w}\" xmlns:tizen=\"http://{t}/ns/widgets\" id=\"http://siciliaprime.tv\" version=\"1.0.0\" viewmodes=\"maximized\">\n  <tizen:application id=\"SicPrimeTV.SiciliaPrime\" package=\"SicPrimeTV\" required_version=\"2.3\"/>\n  <content src=\"index.html\"/>\n  <feature name=\"http://{t}/feature/screen.size.all\"/>\n  <icon src=\"icon.png\"/>\n  <name>Sicilia Prime</name>\n  <tizen:privilege name=\"http://{t}/privilege/internet\"/>\n  <tizen:allow-navigation>*</tizen:allow-navigation>\n  <tizen:profile name=\"tv-samsung\"/>\n  <tizen:setting screen-orientation=\"landscape\" context-menu=\"enable\" background-support=\"disable\" encryption=\"disable\" install-location=\"auto\" hwkey-event=\"enable\"/>\n  <access origin=\"*\" subdomains=\"true\"/>\n</widget>\n")'
           zip -r SiciliaPrime.wgt index.html config.xml icon.png
       - name: Upload Release
         uses: softprops/action-gh-release@v2
