@@ -3,46 +3,170 @@
 <head>
 <meta charset="UTF-8">
 <title>Sicilia Prime</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#111726;color:#fff;font-family:sans-serif;overflow:hidden;display:flex;height:100vh}
-#sb{width:76px;background:#0c1220;display:flex;flex-direction:column;align-items:center;padding:24px 0;gap:20px;border-right:1px solid #1e293b}
-.ico{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#94a3b8}
-.ico.act{color:#facc15;background:rgba(250,204,21,.15)}
-.ico.foc{background:#facc15;color:#000}
-#mn{flex:1;overflow-y:auto;padding:24px 32px 60px}
-#mn::-webkit-scrollbar{display:none}
-.sec{margin-bottom:26px}
-.st{font-size:20px;font-weight:900;border-left:4px solid #facc15;padding-left:10px;margin-bottom:12px}
-.rw{display:flex;gap:16px;overflow-x:auto;padding:4px}
-.rw::-webkit-scrollbar{display:none}
-.cd{flex:0 0 180px;width:180px}
-.pb{width:180px;height:260px;border-radius:14px;background:#1e293b;overflow:hidden;border:2px solid transparent}
-.cd.foc .pb{border:3px solid #facc15;transform:scale(1.03)}
-.pb img{width:100%;height:100%;object-fit:cover}
-.tt{margin-top:8px;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#lg{position:fixed;inset:0;background:#0b101d;display:flex;align-items:center;justify-content:center;z-index:99}
-.bx{width:440px;background:#141c2e;padding:30px;border-radius:16px;border:2px solid #334155}
-.in{width:100%;padding:14px;margin-bottom:12px;border-radius:10px;border:2px solid #334155;background:#0c1322;color:#fff;font-size:16px}
-.in.foc{border-color:#facc15}
-.bt{width:100%;padding:14px;border-radius:10px;border:none;background:#facc15;color:#000;font-size:17px;font-weight:900}
-.bt.foc{outline:3px solid #fff}
-</style>
 </head>
-<body>
-<div id="lg"><div class="bx"><h2 style="margin-bottom:16px;border-left:4px solid #facc15;padding-left:10px">Sicilia Prime</h2><input id="h" class="in foc" placeholder="http://server:porta"><input id="u" class="in" placeholder="Username"><input id="p" class="in" type="password" placeholder="Password"><button id="go" class="bt">Entra</button></div></div>
-<div id="sb"><div class="ico act" data-t="home">🏠</div><div class="ico" data-t="movies">🎬</div><div class="ico" data-t="series">📺</div><div class="ico" data-t="live">📡</div><div class="ico" data-t="out">⚙️</div></div>
-<div id="mn"></div>
+<body style="margin:0;padding:0;background:#0f172a;color:#fff;font-family:sans-serif;overflow:hidden;">
+
+<div id="login-box" style="position:fixed;inset:0;background:#0b101d;display:flex;align-items:center;justify-content:center;z-index:100;">
+  <div style="width:420px;background:#1e293b;padding:30px;border-radius:16px;border:2px solid #334155;">
+    <h2 style="margin:0 0 18px 0;border-left:4px solid #facc15;padding-left:12px;">Sicilia Prime</h2>
+    <input id="in-host" style="width:100%;padding:14px;margin-bottom:12px;border-radius:8px;border:2px solid #facc15;background:#0f172a;color:#fff;font-size:16px;box-sizing:border-box;" placeholder="http://server:porta">
+    <input id="in-user" style="width:100%;padding:14px;margin-bottom:12px;border-radius:8px;border:2px solid #475569;background:#0f172a;color:#fff;font-size:16px;box-sizing:border-box;" placeholder="Username">
+    <input id="in-pass" type="password" style="width:100%;padding:14px;margin-bottom:16px;border-radius:8px;border:2px solid #475569;background:#0f172a;color:#fff;font-size:16px;box-sizing:border-box;" placeholder="Password">
+    <button id="btn-go" style="width:100%;padding:14px;border-radius:8px;border:none;background:#facc15;color:#000;font-size:17px;font-weight:bold;">Entra</button>
+  </div>
+</div>
+
+<div id="main-ui" style="display:flex;width:100vw;height:100vh;">
+  <div id="sidebar" style="width:80px;background:#090d16;display:flex;flex-direction:column;align-items:center;padding-top:24px;gap:22px;border-right:1px solid #1e293b;">
+    <div class="nav-btn" data-tab="home" style="font-size:24px;padding:10px;border-radius:10px;background:#facc15;color:#000;">🏠</div>
+    <div class="nav-btn" data-tab="movies" style="font-size:24px;padding:10px;border-radius:10px;">🎬</div>
+    <div class="nav-btn" data-tab="series" style="font-size:24px;padding:10px;border-radius:10px;">📺</div>
+    <div class="nav-btn" data-tab="live" style="font-size:24px;padding:10px;border-radius:10px;">📡</div>
+    <div class="nav-btn" data-tab="out" style="font-size:24px;padding:10px;border-radius:10px;">⚙️</div>
+  </div>
+  <div id="content" style="flex:1;padding:24px 32px;overflow-y:auto;"></div>
+</div>
+
 <script>
-var S={c:null,m:[],s:[],l:[],sec:[],r:0,x:0,z:'r',si:0};
-try{S.c=JSON.parse(localStorage.getItem('sp_cfg')||'null');}catch(e){}
-function req(a){var u=S.c.host+'/player_api.php?username='+encodeURIComponent(S.c.user)+'&password='+encodeURIComponent(S.c.pass)+'&action='+a;return new Promise(function(ok,no){var q=new XMLHttpRequest();q.open('GET',u,true);q.onload=function(){try{ok(JSON.parse(q.responseText));}catch(e){no();}};q.onerror=no;q.send();});}
-function init(){document.getElementById('lg').style.display='none';Promise.all([req('get_vod_streams'),req('get_series'),req('get_live_streams')]).then(function(d){S.m=d[0]||[];S.s=d[1]||[];S.l=d[2]||[];draw('home');}).catch(function(){document.getElementById('lg').style.display='flex';});}
-function draw(t){if(t==='out'){localStorage.removeItem('sp_cfg');location.reload();return;}var list=t==='movies'?S.m:(t==='series'?S.s:(t==='live'?S.l:S.s.slice(0,20).concat(S.m.slice(0,20))));S.sec=[{t:t.toUpperCase(),i:list.slice(0,25)},{t:'CONSIGLIATI',i:list.slice(25,50)}];document.getElementById('mn').innerHTML=S.sec.map(function(g,ri){return'<div class="sec"><div class="st">'+g.t+'</div><div class="rw">'+g.i.map(function(it,ci){var im=it.stream_icon||it.cover||'';return'<div class="cd" data-r="'+ri+'" data-c="'+ci+'"><div class="pb">'+(im?'<img src="'+im+'">':'')+'</div><div class="tt">'+(it.name||it.title||'')+'</div></div>';}).join('')+'</div></div>';}).join('');S.r=0;S.x=0;S.z='r';foc();}
-function foc(){document.querySelectorAll('.foc').forEach(function(e){e.classList.remove('foc');});if(S.z==='s'){var n=document.querySelectorAll('.ico');if(n[S.si])n[S.si].classList.add('foc');}else{var el=document.querySelector('[data-r="'+S.r+'"][data-c="'+S.x+'"]');if(el){el.classList.add('foc');el.scrollIntoView({inline:'center',block:'nearest'});}}}
-document.getElementById('go').onclick=function(){var h=document.getElementById('h').value.trim().replace(/\/$/,'');if(h&&!/^http/i.test(h))h='http://'+h;S.c={host:h,user:document.getElementById('u').value.trim(),pass:document.getElementById('p').value.trim()};localStorage.setItem('sp_cfg',JSON.stringify(S.c));init();};
-if(S.c&&S.c.host)init();
-document.addEventListener('keydown',function(e){var k=e.keyCode;if(document.getElementById('lg').style.display!=='none'){var a=[document.getElementById('h'),document.getElementById('u'),document.getElementById('p'),document.getElementById('go')];var i=a.findIndex(function(x){return x.classList.contains('foc');});if(k===40&&i<3){a[i].classList.remove('foc');a[i+1].classList.add('foc');a[i+1].focus();}if(k===38&&i>0){a[i].classList.remove('foc');a[i-1].classList.add('foc');a[i-1].focus();}if(k===13&&i===3)document.getElementById('go').click();return;}if(S.z==='r'){if(k===39&&S.x<S.sec[S.r].i.length-1){S.x++;foc();}else if(k===37){if(S.x>0){S.x--;foc();}else{S.z='s';foc();}}else if(k===40&&S.r<S.sec.length-1){S.r++;S.x=0;foc();}else if(k===38&&S.r>0){S.r--;S.x=0;foc();}}else{var n=document.querySelectorAll('.ico');if(k===40&&S.si<n.length-1){S.si++;foc();}else if(k===38&&S.si>0){S.si--;foc();}else if(k===39){S.z='r';foc();}else if(k===13&&n[S.si])draw(n[S.si].dataset.t);}});
+var APP = { cfg: null, movies: [], series: [], live: [], rows: [], r: 0, c: 0, zone: 'rows', navIdx: 0 };
+try { APP.cfg = JSON.parse(localStorage.getItem('sp_cfg') || 'null'); } catch(e) {}
+
+function fetchApi(action) {
+  var url = APP.cfg.host + '/player_api.php?username=' + encodeURIComponent(APP.cfg.user) + '&password=' + encodeURIComponent(APP.cfg.pass) + '&action=' + action;
+  return new Promise(function(resolve, reject) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', url, true);
+    xhr.onload = function() {
+      try { resolve(JSON.parse(xhr.responseText)); } catch(e) { reject(); }
+    };
+    xhr.onerror = reject;
+    xhr.send();
+  });
+}
+
+function startApp() {
+  document.getElementById('login-box').style.display = 'none';
+  document.getElementById('content').innerHTML = '<h2 style="color:#facc15;">Caricamento catalogo in corso...</h2>';
+  Promise.all([fetchApi('get_vod_streams'), fetchApi('get_series'), fetchApi('get_live_streams')])
+    .then(function(res) {
+      APP.movies = res[0] || [];
+      APP.series = res[1] || [];
+      APP.live = res[2] || [];
+      showTab('home');
+    })
+    .catch(function() {
+      document.getElementById('login-box').style.display = 'flex';
+    });
+}
+
+function showTab(tab) {
+  if (tab === 'out') {
+    localStorage.removeItem('sp_cfg');
+    location.reload();
+    return;
+  }
+  var list = tab === 'movies' ? APP.movies : (tab === 'series' ? APP.series : (tab === 'live' ? APP.live : APP.series.slice(0, 15).concat(APP.movies.slice(0, 15))));
+  APP.rows = [
+    { title: tab.toUpperCase() + ' IN EVIDENZA', items: list.slice(0, 15) },
+    { title: 'CONSIGLIATI PER TE', items: list.slice(15, 30) },
+    { title: 'NUOVI ARRIVI', items: list.slice(30, 45) }
+  ];
+  var html = '';
+  for (var i = 0; i < APP.rows.length; i++) {
+    html += '<div style="margin-bottom:28px;">';
+    html += '<div style="font-size:20px;font-weight:bold;border-left:4px solid #facc15;padding-left:10px;margin-bottom:12px;">' + APP.rows[i].title + '</div>';
+    html += '<div style="display:flex;gap:16px;overflow-x:auto;">';
+    for (var j = 0; j < APP.rows[i].items.length; j++) {
+      var item = APP.rows[i].items[j];
+      var img = item.stream_icon || item.cover || '';
+      var name = item.name || item.title || '';
+      html += '<div class="card-item" data-r="' + i + '" data-c="' + j + '" style="flex:0 0 180px;width:180px;">';
+      html += '<div class="poster-frame" style="width:180px;height:260px;border-radius:12px;background:#1e293b;overflow:hidden;border:3px solid transparent;">';
+      if (img) html += '<img src="' + img + '" style="width:100%;height:100%;object-fit:cover;">';
+      html += '</div>';
+      html += '<div style="margin-top:8px;font-size:14px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + name + '</div>';
+      html += '</div>';
+    }
+    html += '</div></div>';
+  }
+  document.getElementById('content').innerHTML = html;
+  APP.r = 0; APP.c = 0; APP.zone = 'rows';
+  updateCursor();
+}
+
+function updateCursor() {
+  var frames = document.querySelectorAll('.poster-frame');
+  for (var i = 0; i < frames.length; i++) frames[i].style.borderColor = 'transparent';
+  var navs = document.querySelectorAll('.nav-btn');
+  for (var j = 0; j < navs.length; j++) {
+    navs[j].style.background = 'transparent';
+    navs[j].style.color = '#fff';
+  }
+  if (APP.zone === 'sidebar') {
+    if (navs[APP.navIdx]) {
+      navs[APP.navIdx].style.background = '#facc15';
+      navs[APP.navIdx].style.color = '#000';
+    }
+  } else {
+    var activeCard = document.querySelector('[data-r="' + APP.r + '"][data-c="' + APP.c + '"]');
+    if (activeCard) {
+      activeCard.querySelector('.poster-frame').style.borderColor = '#facc15';
+      activeCard.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+  }
+}
+
+document.getElementById('btn-go').onclick = function() {
+  var h = document.getElementById('in-host').value.trim().replace(/\/$/, '');
+  if (h && !/^http/i.test(h)) h = 'http://' + h;
+  APP.cfg = {
+    host: h,
+    user: document.getElementById('in-user').value.trim(),
+    pass: document.getElementById('in-pass').value.trim()
+  };
+  localStorage.setItem('sp_cfg', JSON.stringify(APP.cfg));
+  startApp();
+};
+
+if (APP.cfg && APP.cfg.host) startApp();
+
+var loginFocus = 0;
+document.addEventListener('keydown', function(e) {
+  var k = e.keyCode;
+  if (document.getElementById('login-box').style.display !== 'none') {
+    var inputs = [document.getElementById('in-host'), document.getElementById('in-user'), document.getElementById('in-pass'), document.getElementById('btn-go')];
+    for (var x = 0; x < 3; x++) inputs[x].style.borderColor = '#475569';
+    inputs[3].style.outline = 'none';
+    if (k === 40 && loginFocus < 3) loginFocus++;
+    if (k === 38 && loginFocus > 0) loginFocus--;
+    if (loginFocus < 3) {
+      inputs[loginFocus].style.borderColor = '#facc15';
+      inputs[loginFocus].focus();
+    } else {
+      inputs[3].style.outline = '3px solid #fff';
+      inputs[3].focus();
+    }
+    if (k === 13 && loginFocus === 3) document.getElementById('btn-go').click();
+    return;
+  }
+
+  if (APP.zone === 'rows') {
+    var rowItems = APP.rows[APP.r] ? APP.rows[APP.r].items : [];
+    if (k === 39 && APP.c < rowItems.length - 1) { APP.c++; updateCursor(); }
+    else if (k === 37) {
+      if (APP.c > 0) { APP.c--; updateCursor(); }
+      else { APP.zone = 'sidebar'; updateCursor(); }
+    }
+    else if (k === 40 && APP.r < APP.rows.length - 1) { APP.r++; APP.c = 0; updateCursor(); }
+    else if (k === 38 && APP.r > 0) { APP.r--; APP.c = 0; updateCursor(); }
+  } else {
+    var navs = document.querySelectorAll('.nav-btn');
+    if (k === 40 && APP.navIdx < navs.length - 1) { APP.navIdx++; updateCursor(); }
+    else if (k === 38 && APP.navIdx > 0) { APP.navIdx--; updateCursor(); }
+    else if (k === 39) { APP.zone = 'rows'; updateCursor(); }
+    else if (k === 13 && navs[APP.navIdx]) showTab(navs[APP.navIdx].dataset.tab);
+  }
+});
 </script>
 </body>
 </html>
