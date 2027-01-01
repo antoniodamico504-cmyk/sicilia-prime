@@ -2,18 +2,20 @@ name: Build Tizen WGT
 on:
   push:
     branches: [ main ]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Package WGT
+      - name: Create Icon and Package WGT
         run: |
-          zip -r SiciliaPrime.wgt index.html config.xml
+          python3 -c "import zlib,struct;w=h=117;raw=b''.join(b'\x00'+b'\xfa\xcc\x15\xff'*w for _ in range(h));chk=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff);open('icon.png','wb').write(b'\x89PNG\r\n\x1a\n'+chk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chk(b'IDAT',zlib.compress(raw))+chk(b'IEND',b''))"
+          zip -r SiciliaPrime.wgt index.html config.xml icon.png
       - name: Upload Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
           files: SiciliaPrime.wgt
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
