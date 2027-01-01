@@ -1,0 +1,19 @@
+name: Build Tizen WGT
+on:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package WGT
+        run: |
+          zip -r SiciliaPrime.wgt index.html config.xml
+      - name: Upload Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          files: SiciliaPrime.wgt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
