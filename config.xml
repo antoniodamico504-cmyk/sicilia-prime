@@ -3,8 +3,8 @@
     <tizen:application id="SicPrimeTV.SiciliaPrime" package="SicPrimeTV" required_version="2.3"/>
     <content src="index.html"/>
     <feature name="http://tizen.org"/>
+    <icon src="icon.png"/>
     <name>Sicilia Prime</name>
-    <tizen:privilege name="http://tizen.org"/>
     <tizen:privilege name="http://tizen.org"/>
     <tizen:profile name="tv-samsung"/>
     <tizen:setting screen-orientation="landscape" context-menu="enable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
