@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://w3.org" xmlns:tizen="http://tizen.org" id="http://siciliaprime.tv" version="1.0.0" viewmodes="maximized">
+    <tizen:application id="SicPrimeTV.SiciliaPrime" package="SicPrimeTV" required_version="2.3"/>
+    <content src="index.html"/>
+    <feature name="http://tizen.org"/>
+    <name>Sicilia Prime</name>
+    <tizen:privilege name="http://tizen.org"/>
+    <tizen:privilege name="http://tizen.org"/>
+    <tizen:profile name="tv-samsung"/>
+    <access origin="*" subdomains="true"/>
+</widget>
